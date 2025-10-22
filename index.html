@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen font-sans">
+  <div class="w-full max-w-md p-6 bg-white rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-4">Calculator</h1>
+    <div class="border border-gray-300 rounded-lg p-4 mb-4">
+      <div class="text-xl text-right mb-2 h-8" id="display">0</div>
+      <div class="grid grid-cols-4 gap-2">
+        <button class="bg-gray-200 p-4 rounded" onclick="clearDisplay()">C</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('.')">.</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('0')">0</button>
+        <button class="bg-orange-400 p-4 rounded" onclick="setOperation('/')">/</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('1')">1</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('2')">2</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('3')">3</button>
+        <button class="bg-orange-400 p-4 rounded" onclick="setOperation('*')">*</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('4')">4</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('5')">5</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('6')">6</button>
+        <button class="bg-orange-400 p-4 rounded" onclick="setOperation('-')">-</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('7')">7</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('8')">8</button>
+        <button class="bg-gray-200 p-4 rounded" onclick="appendNumber('9')">9</button>
+        <button class="bg-orange-400 p-4 rounded" onclick="setOperation('+')">+</button>
+        <button class="col-span-2 bg-gray-200 p-4 rounded" onclick="calculate()">=</button>
+      </div>
+    </div>
+    <div class="text-center">
+      <img src="sample.png" alt="Sample" class="mx-auto mb-4 rounded" />
+    </div>
+  </div>
+  <script>
+    let displayValue = '0';
+    let firstOperand = null;
+    let secondOperand = null;
+    let currentOperation = null;
+    let shouldResetScreen = false;
+
+    const display = document.getElementById('display');
+
+    function updateDisplay() {
+      display.innerText = displayValue;
+    }
+
+    function appendNumber(number) {
+      if (displayValue === '0' || shouldResetScreen) {
+        resetScreen();
+      }
+      if (number === '.' && displayValue.includes('.')) return;
+      displayValue += number;
+      updateDisplay();
+    }
+
+    function resetScreen() {
+      displayValue = '';
+      shouldResetScreen = false;
+    }
+
+    function clearDisplay() {
+      displayValue = '0';
+      firstOperand = null;
+      secondOperand = null;
+      currentOperation = null;
+      updateDisplay();
+    }
+
+    function setOperation(operation) {
+      if (currentOperation !== null) {
+        calculate();
+      }
+      firstOperand = parseFloat(displayValue);
+      currentOperation = operation;
+      shouldResetScreen = true;
+    }
+
+    function calculate() {
+      if (currentOperation === null || shouldResetScreen) return;
+      secondOperand = parseFloat(displayValue);
+      let result;
+      switch (currentOperation) {
+        case '+':
+          result = firstOperand + secondOperand;
+          break;
+        case '-':
+          result = firstOperand - secondOperand;
+          break;
+        case '*':
+          result = firstOperand * secondOperand;
+          break;
+        case '/':
+          result = secondOperand === 0 ? 'Error' : firstOperand / secondOperand;
+          break;
+        default:
+          return;
+      }
+      displayValue = result.toString();
+      updateDisplay();
+      firstOperand = result;
+      currentOperation = null;
+      shouldResetScreen = true;
+    }
+
+    // Initialize display
+    updateDisplay();
+  </script>
+</body>
+</html>
